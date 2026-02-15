@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISIPLIN - Günlük Disiplin Programın</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff006e;
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --card: #111111;
+            --text: #e0e0e0;
+            --success: #00ff88;
+            --warning: #ffaa00;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 255, 136, 0.05) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            letter-spacing: 8px;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-top: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Day Selector */
+        .day-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px auto;
+            max-width: 600px;
+            padding: 0 20px;
+        }
+
+        .day-btn {
+            flex: 1;
+            padding: 20px 30px;
+            background: var(--card);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .day-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .day-btn:hover::before {
+            left: 100%;
+        }
+
+        .day-btn.active {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .day-btn.school.active {
+            border-color: var(--warning);
+            background: rgba(255, 170, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+
+        /* Task Card */
+        .task {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            padding: 25px;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .task::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 30px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .task:hover {
+            transform: translateX(10px);
+            border-color: var(--primary);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .task.completed {
+            opacity: 0.5;
+            border-color: var(--success);
+        }
+
+        .task.completed::before {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .task-time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .task-desc {
+            color: #888;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .discipline-tip {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 0, 110, 0.1);
+            border-left: 3px solid var(--secondary);
+            font-style: italic;
+            color: #ff6b9d;
+        }
+
+        .checkbox {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .task.completed .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: var(--dark);
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .task.completed .checkbox::after {
+            opacity: 1;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Discipline Quote */
+        .quote {
+            text-align: center;
+            padding: 40px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--secondary);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+            letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .logo { font-size: 2rem; }
+            .day-btn { font-size: 0.9rem; padding: 15px; }
+            .task { padding: 20px; }
+            .task-time { font-size: 1.1rem; }
+        }
+
+        /* Current Time Indicator */
+        .current-time {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border: 1px solid var(--primary);
+            z-index: 100;
+        }
+
+        /* Pulse Animation for Active Task */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary); }
+        }
+
+        .task.active {
+            animation: pulse 2s infinite;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-overlay"></div>
+    
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="current-time" id="clock">00:00</div>
+
+    <header>
+        <h1 class="logo">DISIPLIN</h1>
+        <p class="subtitle">Günlük Disiplin Programın</p>
+    </header>
+
+    <div class="day-selector">
+        <button class="day-btn school" onclick="showDay('school')">📚 OKUL GÜNÜ</button>
+        <button class="day-btn" onclick="showDay('free')">🏠 SERBEST GÜN</button>
+    </div>
+
+    <!-- OKUL GÜNÜ PROGRAMI -->
+    <div id="school" class="container">
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="schoolCompleted">0</div>
+                <div class="stat-label">Tamamlanan</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="schoolTotal">8</div>
+                <div class="stat-label">Toplam Görev</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="schoolPercent">0%</div>
+                <div class="stat-label">İlerleme</div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="task" data-time="07:30">
+                <div class="task-time">🌅 07:30</div>
+                <div class="task-title">Kalkış & Hazırlık</div>
+                <div class="task-desc">
+                    Hemen yataktan kalk. Yüzünü soğuk su ile yıka (3 dakika). 
+                    Dişlerini fırçala. En az 2 bardak su iç.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: "Yatakta 5 dakika daha" demek yok. Alarm çaldığında ANINDA kalk.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="07:45">
+                <div class="task-time">🧘 07:45</div>
+                <div class="task-title">Mental Hazırlık</div>
+                <div class="task-desc">
+                    5 dakika derin nefes egzersizi. Bugünün hedefini belirle.
+                    "Bugün kimse beni yolumdan çeviremez" de.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Sosyal medyaya bakma! Telefon eline alma!
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="08:00">
+                <div class="task-time">🚶 08:00</div>
+                <div class="task-title">Evden Çıkış</div>
+                <div class="task-desc">
+                    Okula yürüyüş başlar. Yolda müzik dinle (eğitim podcast'i tercih et).
+                    Etraftaki insanları gözlemle ama daldırma.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Yolda arkadaşın görse bile "Acelem var" de geç. Okula erken git.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="12:25">
+                <div class="task-time">🍽️ 12:25</div>
+                <div class="task-title">Öğle Arası</div>
+                <div class="task-desc">
+                    Yemek ye. Hızlı ye, zaman kaybetme. 15 dakika kitap oku veya ders tekrar yap.
+                    Telefonuna bakma!
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Kantinde gruplaşma, sohbet etme, zaman kaybetme. Yalnız ol, güçlü ol.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="13:00">
+                <div class="task-time">📖 13:00</div>
+                <div class="task-title">Okul Devamı</div>
+                <div class="task-desc">
+                    Derse odaklan. Not al. Öğretmeni dinle. Yanındakiyle konuşma.
+                    Soru sor, aktif ol ama samimi olma.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: SINIRLI OL. İnsanlarla çok samimi olma, fazla güvenme, 
+                    kişisel bilgini verme. Dost değil, rakiplerin var etrafında.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="16:25">
+                <div class="task-time">🏠 16:25</div>
+                <div class="task-title">Eve Dönüş</div>
+                <div class="task-desc">
+                    Eve gel. Hemen kıyafetlerini değiştir. Odanı topla. 
+                    1 bardak su iç ve 10 dakika dinlen (aktif dinlenme).
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Eve gelir gelmez telefonu eline alma! Yatağa atma kendini!
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="17:00">
+                <div class="task-time">💪 17:00</div>
+                <div class="task-title">Spor & Antrenman</div>
+                <div class="task-desc">
+                    45-60 dakika spor. Vücut ağırlığı egzersizleri, koşu, veya ağırlık.
+                    Terle, yorul, sınırlarını zorla.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: "Bugün yorgunum" demek yok. Her gün spor şart. 
+                    Acı hissetmiyorsan gelişmiyorsun demektir.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="19:00">
+                <div class="task-time">📚 19:00</div>
+                <div class="task-title">Akşam Çalışması</div>
+                <div class="task-desc">
+                    Ders tekrarı, ödevler, proje çalışması. 2 saat odaklanmış çalışma.
+                    Telefonu başka odaya koy. Dikkat dağıtıcı her şeyi kapat.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: "Yarın yaparım" yok. Bugünün işini bugün bitir. 
+                    Gece geç saatlere bırakma, sabah erken kalkacaksın.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="22:00">
+                <div class="task-time">🌙 22:00</div>
+                <div class="task-title">Uyku Hazırlığı</div>
+                <div class="task-desc">
+                    Telefonu eline alma! Duş al, kitap oku (15 dk), ışıkları kapat.
+                    22:30'da uyumaya çalış. 7.5 saat uyku şart.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Yatarken "biraz daha video izleyeyim" demek yok. 
+                    Disiplinli insan erken uyur, erken kalkar. Başarı uykusuzlukta değil, 
+                    rutinde saklı.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SERBEST GÜN PROGRAMI -->
+    <div id="free" class="container">
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="freeCompleted">0</div>
+                <div class="stat-label">Tamamlanan</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="freeTotal">7</div>
+                <div class="stat-label">Toplam Görev</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="freePercent">0%</div>
+                <div class="stat-label">İlerleme</div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="task" data-time="08:00">
+                <div class="task-time">🌅 08:00</div>
+                <div class="task-title">Erken Kalkış (Serbest)</div>
+                <div class="task-desc">
+                    Serbest gün diye yatakta saat 12'ye kadar yatma! 
+                    08:00'de kalk. Yüzünü yıka, 2 bardak su iç, kahvaltı yap.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Serbest gün = tembel gün değil. Disiplinli insan 
+                    her gün aynı saatte kalkar. Hafta sonu bile rutin bozulmaz.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="09:00">
+                <div class="task-time">🏃 09:00</div>
+                <div class="task-title">Sabah Sporu</div>
+                <div class="task-desc">
+                    1 saat spor. Koşu, ağırlık, yürüyüş, yoga - ne istersen.
+                    Ama terle, hareket et. Gününü hareketle başla.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: "Bugün dinleneyim" deme. Spor vücuduna değil, 
+                    zihnine yapılır. Disiplin kası her gün çalıştırılır.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="11:00">
+                <div class="task-time">📖 11:00</div>
+                <div class="task-title">Derin Çalışma Bloku 1</div>
+                <div class="task-desc">
+                    2 saat odaklanmış çalışma. Telefonu kapat, odadan çıkar.
+                    Sadece ders/kitap/proje. Pomodoro tekniği kullan (25 dk çalış, 5 dk dinlen).
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Dikkat dağıtıcılar senin düşmanın. Arkadaş mesaj atsa 
+                    görmezden gel. "Şu videoya bakayım" deme. SADECE ÇALIŞ.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="13:30">
+                <div class="task-time">🍽️ 13:30</div>
+                <div class="task-title">Öğle Yemeği & Dinlenme</div>
+                <div class="task-desc">
+                    Sağlıklı ye. Fast food yok, şeker yok. 30 dakika dinlen.
+                    Hafif bir yürüyüş yap veya 20 dakika şekerleme uyku (power nap).
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Yemekten sonra telefonla 2 saat kaybolma. 
+                    Yemek yedin, 30 dk dinlendin, GERİ İŞE.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="15:00">
+                <div class="task-time">🎯 15:00</div>
+                <div class="task-title">Derin Çalışma Bloku 2</div>
+                <div class="task-desc">
+                    2 saat daha odaklanmış çalışma. Zor konuları şimdi hallet.
+                    Verimli ol. Hedef: Bugün en az 4 saat derin çalışma.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: "Yarın zaten okul yok, sonra yaparım" DİYEMEZSİN. 
+                    Disiplinli insan fırsat buldukça çalışır, tembellik yapmaz.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="18:00">
+                <div class="task-time">🧹 18:00</div>
+                <div class="task-title">Kişisel Gelişim & Ev İşleri</div>
+                <div class="task-desc">
+                    Odanı topla, çamaşır/kirli biriktirmişsen hallet. 
+                    1 saat kitap oku (eğitim/felsefe/biyografi). Belgesel izle.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Boş zamanın değerli. Her dakikanı eğitimle/iyileştirmeyle doldur. 
+                    Boş boş oturma, anlamsız video izleme.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+
+            <div class="task" data-time="21:30">
+                <div class="task-time">🌙 21:30</div>
+                <div class="task-title">Gün Değerlendirmesi</div>
+                <div class="task-desc">
+                    Bugün ne yaptın? Ne öğrendin? Yarın için plan yap. 
+                    Günlük tut (3 satır bile olsa). 22:30'da uyumaya hazırlan.
+                </div>
+                <div class="discipline-tip">
+                    💀 Disiplin: Günü değerlendirme yapmadan kapatma. 
+                    "Bugün verimli miydim?" sorusuna dürüst cevap ver. 
+                    Hayır ise yarın daha sert ol.
+                </div>
+                <div class="checkbox" onclick="toggleTask(this)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quote">
+        "DISIPLIN = ÖZGÜRLÜK"<br>
+        <span style="font-size: 0.8rem; color: #666;">Bugün yaptığın fedakarlık, yarınki gücündür.</span>
+    </div>
+
+    <script>
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('clock').textContent = timeString;
+            
+            // Highlight current task
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTime = currentHour * 60 + currentMinute;
+            
+            document.querySelectorAll('.task').forEach(task => {
+                const timeStr = task.getAttribute('data-time');
+                if (timeStr) {
+                    const [h, m] = timeStr.split(':').map(Number);
+                    const taskTime = h * 60 + m;
+                    
+                    if (Math.abs(currentTime - taskTime) < 30 && !task.classList.contains('completed')) {
+                        task.classList.add('active');
+                    } else {
+                        task.classList.remove('active');
+                    }
+                }
+            });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Day Switcher
+        function showDay(day) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(day).classList.add('active');
+            event.target.classList.add('active');
+            
+            updateProgress();
+        }
+
+        // Task Toggle
+        function toggleTask(checkbox) {
+            const task = checkbox.parentElement;
+            task.classList.toggle('completed');
+            updateProgress();
+        }
+
+        // Progress Update
+        function updateProgress() {
+            const activeContainer = document.querySelector('.container.active');
+            if (!activeContainer) return;
+            
+            const tasks = activeContainer.querySelectorAll('.task');
+            const completed = activeContainer.querySelectorAll('.task.completed');
+            const percent = Math.round((completed.length / tasks.length) * 100);
+            
+            const type = activeContainer.id;
+            document.getElementById(type + 'Completed').textContent = completed.length;
+            document.getElementById(type + 'Percent').textContent = percent + '%';
+            
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.day-btn.school').click();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') document.querySelector('.day-btn.school').click();
+            if (e.key === '2') document.querySelector('.day-btn:not(.school)').click();
+        });
+    </script>
+</body>
+</html>
